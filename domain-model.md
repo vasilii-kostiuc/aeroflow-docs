@@ -73,8 +73,8 @@ Doctrine attributes в доменных сущностях допустимы к
 * порт описывает потребность потребителя, а не API чужого репозитория;
 * контракт возвращает только необходимые потребителю DTO, snapshot, скаляры или
   его собственные типы;
-* реализация порта располагается в Infrastructure/Integration и адаптирует модель
-  контекста-поставщика;
+* реализация порта располагается в Infrastructure/Integration контекста-потребителя
+  и адаптирует модель контекста-поставщика;
 * Application и Domain потребителя не импортируют агрегаты, репозитории,
   исключения и доменные типы поставщика;
 * контекст-поставщик не должен зависеть от порта потребителя.
@@ -87,6 +87,13 @@ Doctrine attributes в доменных сущностях допустимы к
 передача идентификатора, событие, integration message или локальная read-модель.
 Синхронный порт используется, когда без немедленного ответа нельзя надёжно
 продолжить текущий use case.
+
+Границы проверяет тест core `tests/Unit/Architecture/BoundedContextDependenciesTest`
+(задача 039): вне `Infrastructure/Integration` модуль — bounded context или
+служебный модуль вроде `SystemStatus` — не импортирует классы другого модуля, а
+`Shared` не импортирует модули вовсе. Известные исключения `Shared` перечислены в
+тесте явно: общий маппер доменных исключений в HTTP-статусы и консольные сидеры и
+обслуживание аудиобиблиотеки.
 
 ---
 
@@ -828,8 +835,8 @@ playback, а не то, что core попросил.
 переданному occurrence-snapshot и возвращает `announcementId` и нужные скаляры.
 `Announcements` не обращается к write-side `FlightOccurrence` и не мутирует чужой
 агрегат. Реализация порта `Flight Operations` располагается в
-`Announcements\Infrastructure\Integration` — поставщик не зависит от порта
-потребителя.
+`FlightOperations\Infrastructure\Integration` и вызывает команды `Announcements`
+через application bus — поставщик не зависит от порта потребителя.
 
 Для справочных сведений `Announcements` использует собственные read-only порты к
 `Flight Operations` и `Audio Catalog` в `Announcements/Application/Port`.
