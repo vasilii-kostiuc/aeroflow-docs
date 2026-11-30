@@ -1,6 +1,6 @@
 # Продакшен-развёртывание на одном сервере
 
-Status: In Progress
+Status: Done
 Bounded context: нет (инфраструктура, доменная модель не меняется)
 Service: aeroflow-core, aeroflow-playback, aeroflow-tts, aeroflow-web, конфигурация развёртывания
 Change type: Infrastructure
@@ -162,6 +162,24 @@ curl -sk -o /dev/null -w '%{http_code}\n' https://localhost/internal/x  # 404
 # с внешней машины
 nmap -Pn aeroflow.duckdns.org   # открыты только 22, 80, 443
 ```
+
+Проверено на сервере 30.11.2026:
+
+* в GHCR у core, playback, tts и web есть теги `latest` и sha текущего `master`;
+* сертификат Let's Encrypt для `aeroflow.duckdns.org` валиден, `http` отвечает
+  `308` на `https`, `/api/v1/me` — `401`, вход работает;
+* снаружи открыты 22, 80, 443 и 5671. Порт 5671 для агента добавила задача 038;
+  5432, 5672 и 15672 закрыты;
+* миграции core и playback в актуальном состоянии; деплой повторялся (задача
+  038, правка Caddy) без ручных шагов;
+* в образах core и playback нет `config/jwt/*.pem` и `.env.local`. `.env` в
+  образе содержит только dev-значения из репозитория, на сервере их перекрывают
+  переменные окружения: passphrase JWT и токен агента свои;
+* heartbeat воркеров core и playback свежий, tts работает. Агент с задачи 038
+  подключается и воспроизводит объявления;
+* после перезагрузки сервера 03.11 стек поднялся сам: docker включён в systemd,
+  у всех сервисов `restart: unless-stopped`, tts стартовал через 30 с после
+  загрузки, деплоя в это время не было.
 
 ## Documentation Updates
 
