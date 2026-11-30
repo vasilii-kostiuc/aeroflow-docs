@@ -208,7 +208,9 @@ Audit является supporting subdomain и может строиться и�
 Решения первого среза:
 
 * стек — C#/.NET Worker Service: агент — on-prem процесс на машине у
-  аудиовыхода (Windows, как у старой САО); self-contained бинарник;
+  аудиовыхода (Windows, как у старой САО); self-contained бинарник. С задачи
+  040 он выпускается по тегу `v*` архивами в GitHub Releases `aeroflow-agent`
+  (`win-x64`, `linux-x64`, `linux-arm64`), установленный .NET не нужен;
 * транспорт playback ↔ agent — RabbitMQ (закрыт открытый вопрос
   architecture.md): очередь `agent_commands` (команда `audio.play_sequence` с
   дискриминатором `command` в теле — ADR 002 с первого дня) и `agent_events`
